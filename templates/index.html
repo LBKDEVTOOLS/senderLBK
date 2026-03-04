@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Envoi de mails en masse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #020617;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --border: #1e293b;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1d2537, #020617);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 20px 22px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.8);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    .headline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .headline span {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #020617;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      resize: vertical;
+      min-height: 40px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4);
+      background-color: #020617;
+    }
+
+    textarea.small {
+      min-height: 140px;
+    }
+
+    textarea.medium {
+      min-height: 220px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 15px 25px -8px rgba(79, 70, 229, 0.6);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.1s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 30px -10px rgba(79, 70, 229, 0.75);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 18px -8px rgba(79, 70, 229, 0.7);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1e293b;
+      max-height: 320px;
+      overflow: auto;
+      font-size: 0.8rem;
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    }
+
+    .status-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-success {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .dot-error {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+    }
+
+    .status-total {
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .error-box {
+      margin-bottom: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 0.8rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .checkbox-row input[type="checkbox"],
+    .checkbox-row input[type="radio"] {
+      width: auto;
+      min-height: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pill strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="headline">
+        <div class="badge">Envoi de mails en masse</div>
+        <h1>Composer et envoyer</h1>
+        <span>Collez votre email HTML et votre liste de destinataires, puis envoyez en un clic.</span>
+      </div>
+
+      {% if error %}
+        <div class="error-box">{{ error }}</div>
+      {% endif %}
+
+      <form method="post">
+        <div class="top-row">
+          <div class="pill">
+            <span style="width:6px;height:6px;border-radius:999px;background:#22c55e;"></span>
+            <span>Connecté à votre serveur / API</span>
+          </div>
+          <button class="btn-primary" type="submit">
+            <span>Envoyer les emails</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="from_name">Nom d’affichage</label>
+            <input
+              id="from_name"
+              name="from_name"
+              type="text"
+              placeholder="Ex : Marketing Masca"
+              value="{{ from_name or '' }}"
+            />
+            <div class="hint">Nom qui apparaîtra comme expéditeur.</div>
+          </div>
+          <div class="field-group">
+            <label for="from_email">Adresse d’expéditeur *</label>
+            <input
+              id="from_email"
+              name="from_email"
+              type="email"
+              placeholder="exemple@votre-domaine.com"
+              value="{{ from_email or '' }}"
+              required
+            />
+            <div class="hint">Utilisez un domaine configuré pour l’emailing pour éviter le spam.</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="subject">Objet *</label>
+          <input
+            id="subject"
+            name="subject"
+            type="text"
+            placeholder="Titre de votre campagne"
+            value="{{ subject or '' }}"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="html_body">Contenu HTML *</label>
+          <textarea
+            id="html_body"
+            name="html_body"
+            class="medium"
+            placeholder="Collez ici votre email au format HTML complet (&lt;html&gt;...&lt;/html&gt; ou seulement le corps)."
+            required
+          >{{ html_body or "" }}</textarea>
+          <div class="hint">Vous pouvez coller un template HTML complet ou seulement le contenu du mail.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="recipients">Liste des emails (un par ligne) *</label>
+          <textarea
+            id="recipients"
+            name="recipients"
+            class="small"
+            placeholder="contact1@exemple.com&#10;contact2@exemple.com&#10;..."
+            required
+          >{{ recipients or "" }}</textarea>
+          <div class="hint">Chaque adresse email doit être sur une nouvelle ligne.</div>
+        </div>
+
+        <hr style="border-color: rgba(30,41,59,0.8); margin: 18px 0;" />
+
+        <div class="field-group">
+          <label>Méthode d’envoi</label>
+          <div class="checkbox-row">
+            <input
+              type="radio"
+              id="method_smtp"
+              name="send_method"
+              value="smtp"
+              {% if send_method == 'smtp' or not send_method %}checked{% endif %}
+            />
+            <label for="method_smtp" style="margin:0;">SMTP classique</label>
+          </div>
+          <div class="checkbox-row">
+            <input
+              type="radio"
+              id="method_api"
+              name="send_method"
+              value="api"
+              {% if send_method == 'api' %}checked{% endif %}
+            />
+            <label for="method_api" style="margin:0;">API (SendGrid / Mailgun)</label>
+          </div>
+          <div class="checkbox-row">
+            <input
+              type="radio"
+              id="method_custom"
+              name="send_method"
+              value="custom"
+              {% if send_method == 'custom' %}checked{% endif %}
+            />
+            <label for="method_custom" style="margin:0;">Custom API (votre propre endpoint)</label>
+          </div>
+        </div>
+
+        <hr style="border-color: rgba(30,41,59,0.8); margin: 18px 0;" />
+
+        <div class="field-group">
+          <label>Configuration SMTP (si méthode SMTP)</label>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="smtp_host">Hôte SMTP *</label>
+              <input
+                id="smtp_host"
+                name="smtp_host"
+                type="text"
+                placeholder="smtp.votre-fournisseur.com"
+                value="{{ smtp_host or '' }}"
+              />
+            </div>
+            <div class="field-group">
+              <label for="smtp_port">Port SMTP *</label>
+              <input
+                id="smtp_port"
+                name="smtp_port"
+                type="number"
+                placeholder="587"
+                value="{{ smtp_port or '587' }}"
+              />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="smtp_user">Utilisateur / Login SMTP</label>
+              <input
+                id="smtp_user"
+                name="smtp_user"
+                type="text"
+                placeholder="Login SMTP (souvent votre email)"
+                value="{{ smtp_user or '' }}"
+              />
+            </div>
+            <div class="field-group">
+              <label for="smtp_password">Mot de passe SMTP</label>
+              <input
+                id="smtp_password"
+                name="smtp_password"
+                type="password"
+                placeholder="Mot de passe ou clé API SMTP"
+              />
+              <div class="hint">Pour certains services, utilisez la clé API en mot de passe.</div>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input
+              id="use_tls"
+              name="use_tls"
+              type="checkbox"
+              {% if use_tls %}checked{% endif %}
+            />
+            <label for="use_tls" style="margin:0;">Utiliser TLS (recommandé pour le port 587)</label>
+          </div>
+        </div>
+
+        <hr style="border-color: rgba(30,41,59,0.8); margin: 18px 0;" />
+
+        <div class="field-group">
+          <label>Configuration API (SendGrid / Mailgun)</label>
+          <div class="grid-2">
+            <div>
+              <label for="api_provider">Fournisseur API</label>
+              <select id="api_provider" name="api_provider">
+                <option value="sendgrid" {% if api_provider == 'sendgrid' %}selected{% endif %}>SendGrid</option>
+                <option value="mailgun" {% if api_provider == 'mailgun' %}selected{% endif %}>Mailgun</option>
+              </select>
+              <div class="hint">Choisissez le service que vous utilisez.</div>
+            </div>
+            <div>
+              <label for="api_key">Clé API *</label>
+              <input
+                id="api_key"
+                name="api_key"
+                type="password"
+                placeholder="Clé API secrète"
+                value="{{ api_key or '' }}"
+              />
+              <div class="hint">Gardez cette clé secrète. Ne la partagez pas.</div>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top:10px;">
+            <label for="api_domain">Domaine (Mailgun uniquement)</label>
+            <input
+              id="api_domain"
+              name="api_domain"
+              type="text"
+              placeholder="mg.votre-domaine.com"
+              value="{{ api_domain or '' }}"
+            />
+            <div class="hint">Pour SendGrid, laissez vide. Pour Mailgun, mettez le domaine configuré dans Mailgun.</div>
+          </div>
+        </div>
+
+        <hr style="border-color: rgba(30,41,59,0.8); margin: 18px 0;" />
+
+        <div class="field-group">
+          <label>Custom API (votre propre endpoint)</label>
+          <div class="field-group">
+            <label for="custom_api_url">URL de l’API *</label>
+            <input
+              id="custom_api_url"
+              name="custom_api_url"
+              type="text"
+              placeholder="https://votre-domaine.com/send-email"
+              value="{{ custom_api_url or '' }}"
+            />
+          </div>
+          <div class="field-group">
+            <label for="custom_api_token">Token / Clé secrète (optionnel)</label>
+            <input
+              id="custom_api_token"
+              name="custom_api_token"
+              type="password"
+              placeholder="Token que votre API attend"
+              value="{{ custom_api_token or '' }}"
+            />
+          </div>
+          <div class="hint">
+            À chaque email, votre API recevra un JSON comme&nbsp;:<br>
+            { "token": "...", "from_name": "...", "from_email": "...", "subject": "...", "html": "...", "recipient": "email@exemple.com" }<br>
+            Votre serveur doit répondre avec un code 2xx si l’envoi est réussi.
+          </div>
+        </div>
+
+        <div class="hint" style="margin-top:10px;">
+          Assurez-vous de respecter les règles anti-spam (opt-in, lien de désinscription, etc.) et les limites de votre fournisseur SMTP / API.
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="headline">
+        <h1 style="font-size:1.3rem;">Suivi de l’envoi</h1>
+        <span>Détails des emails envoyés ou en erreur.</span>
+      </div>
+
+      {% if results %}
+        {% set success_count = 0 %}
+        {% set error_count = 0 %}
+        {% for email, ok, msg in results %}
+          {% if ok %}
+            {% set success_count = success_count + 1 %}
+          {% else %}
+            {% set error_count = error_count + 1 %}
+          {% endif %}
+        {% endfor %}
+
+        <div class="status">
+          <div class="status-total">
+            <span>Succès : {{ success_count }} • Erreurs : {{ error_count }}</span>
+          </div>
+          {% for email, ok, msg in results %}
+            <div class="status-item">
+              <div class="status-label">
+                <span class="{{ 'dot-success' if ok else 'dot-error' }}"></span>
+                <span>{{ email }}</span>
+              </div>
+              <span style="font-size:0.7rem; color: {{ '#6ee7b7' if ok else '#fecaca' }};">
+                {{ 'OK' if ok else 'Erreur' }}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="status">
+          <div class="status-total">Aucun envoi pour le moment.</div>
+          <div class="hint">Après avoir cliqué sur “Envoyer les emails”, les résultats apparaîtront ici.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
+
